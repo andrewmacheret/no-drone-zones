@@ -55,6 +55,19 @@ Once a day, the Canary workflow (`.github/workflows/canary.yml`) checks the page
 
 Pushes to `master` run the tests, then GitHub Actions deploys the Lambda, refreshes the zones, and uploads `www/` to `s3://andrewmacheret.com/projects/no-drone-zones` (see `.github/workflows/deploy.yml`). To redeploy without a code change, use "Run workflow" on the Actions tab.
 
-The workflow signs in to AWS with GitHub OIDC using the IAM role in the `AWS_ROLE_ARN` repo variable.
+The workflow signs in to AWS with GitHub OIDC using the IAM role in the `AWS_ROLE_ARN` repo variable, and reads the CloudFront distribution ID from the `CLOUDFRONT_DISTRIBUTION_ID` repo variable.
+
+The API's `$default` stage is limited to 20 requests a second with bursts of 40. That and its CORS settings aren't in git.
 
 `www/screenshot.jpg` is used for this README and for link previews (`og:image`).
+
+## Run your own copy
+
+Follow the [shared steps](https://github.com/andrewmacheret/andrewmacheret.com#running-your-own-copy-of-a-project) for hosting, the deploy workflow and the Lambda. Specific to this project:
+
+- A private S3 bucket for the database, named in `DB_BUCKET` at the top of the deploy workflow.
+- Function `NoDroneZones`: Python 3.14 on x86_64. Its execution role needs `AWSLambdaBasicExecutionRole`, `s3:GetObject` and `s3:PutObject` on `<db bucket>/*`, and `s3:ListBucket` on the bucket.
+- An HTTP API whose CORS settings allow `GET` from your page's origin and `http://localhost:8000`.
+- EventBridge rule `NoDroneZonesRefresh`, `cron(0 11 * * ? *)` in UTC, sending `{"refresh": true}`.
+- The deploy role also needs `lambda:InvokeFunction`, since the workflow refreshes the zones.
+- Change the API URL in `www/no-drone-zone.js` and `www/healthcheck/index.html`.
