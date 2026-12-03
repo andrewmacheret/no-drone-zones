@@ -4,7 +4,7 @@
 
 Shows the no-drone zones near your current location, on a map and as a list sorted by distance. The zones come from the FAA and National Park Service and update daily.
 
-Live at [andrewmacheret.com/projects/no-drone-zones](https://andrewmacheret.com/projects/no-drone-zones/).
+Live at [andrewmacheret.com/projects/no-drone-zones](https://andrewmacheret.com/projects/no-drone-zones).
 
 ![Screenshot of No-Drone Zones near Seattle](www/screenshot.jpg)
 
